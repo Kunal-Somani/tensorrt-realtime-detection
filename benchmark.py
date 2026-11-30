@@ -10,6 +10,15 @@ Run:  python benchmark.py
 Output: results/benchmark.csv and results/benchmark.png
 """
 import os
+import sys
+
+import torch
+
+# ── Verify GPU ──
+if not torch.cuda.is_available():
+    print("❌ ERROR: CUDA not available. Install the CUDA version of PyTorch:\n"
+          "   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126")
+    sys.exit(1)
 
 import matplotlib.pyplot as plt
 import pandas as pd
