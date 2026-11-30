@@ -1,6 +1,6 @@
 # Real-Time Object Detection Accelerated with TensorRT
 
-Optimizing a YOLOv8 object detection model with **NVIDIA TensorRT** and measuring how much faster it runs on a laptop GPU compared to plain PyTorch. Originally targeted at an RTX 3050; the results below were measured on an **RTX 4060 Laptop GPU** — **up to 4.8x faster with no accuracy loss**.
+Optimizing a YOLOv8 object detection model with **NVIDIA TensorRT** and measuring its speed and accuracy against plain PyTorch. The project includes published benchmarks from an **NVIDIA T4** and an **RTX 4060 Laptop GPU**.
 
 ## Idea in one line
 Take a trained YOLOv8n detector → convert it to a TensorRT engine (FP32, FP16, INT8) → compare speed and accuracy → show it live on a webcam.
@@ -25,23 +25,28 @@ yolov8n.pt (PyTorch)  ──export──▶  yolov8n.onnx  ──TensorRT builde
 | `build_engine_manual.py` | Same conversion written with the raw TensorRT API (to explain internals) |
 | `benchmark.py` | Measures latency, FPS, mAP and size; saves a table + chart |
 | `webcam_demo.py` | Live detection with FPS counter; `--compare` shows PyTorch vs TensorRT side by side |
+| `tensorrt_realtime_detection.ipynb` | Google Colab notebook — run everything in the cloud with a T4 GPU |
 | `docs/VIVA_NOTES.md` | Concepts and likely viva questions with answers |
+| `docs/BENCHMARK_REPORT.md` | Full benchmark report with analysis and raw data |
+| `results/` | Local run outputs (`benchmark.csv`, `benchmark.png`) and published cross-GPU data (`benchmarks_all.csv`, `benchmarks_all.png`) |
 
 ## Setup (Windows, NVIDIA GPU)
 
 1. Update the NVIDIA driver (check with `nvidia-smi`).
-2. Create an environment:
-   ```bash
-   conda create -n trt python=3.11 -y
-   conda activate trt
+2. Make sure Python 3.11 is on your PATH:
+   ```powershell
+   # Settings → System → About → Advanced system settings → Environment Variables
+   # Add to PATH:
+   #   C:\Users\<YOU>\AppData\Local\Programs\Python\Python311
+   #   C:\Users\<YOU>\AppData\Local\Programs\Python\Python311\Scripts
    ```
-3. Install PyTorch with CUDA (pick the CUDA version shown on https://pytorch.org):
+3. Install PyTorch with CUDA 12.6 first (separately, ~2.6 GB download):
    ```bash
-   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126
    ```
-4. Install the rest:
+4. Install TensorRT and the remaining packages:
    ```bash
-   pip install -r requirements.txt
+   pip install --extra-index-url https://pypi.nvidia.com -r requirements.txt
    ```
 5. Verify:
    ```bash
@@ -84,44 +89,34 @@ python benchmark.py                      # results/benchmark.csv + results/bench
 python webcam_demo.py --compare          # live demo: PyTorch (left) vs TensorRT (right)
 ```
 
-Engine build times on the RTX 4060 Laptop GPU: FP32 ≈ 1 min, FP16 ≈ 2.5 min, INT8 ≈ 3.5 min.
-Run `benchmark.py` with nothing else using the GPU and the laptop on charger — background GPU load or battery throttling skews latency by 15%+.
+## Results (YOLOv8n, COCO128, batch 1, 640×640)
 
-## Results (RTX 4060 Laptop GPU)
+The measurements below are GPU inference latency. The two test systems are independent; compare precisions within each GPU rather than comparing absolute latency across different hardware and runtimes.
 
-### Test system
+| GPU | Model | Latency (ms) | FPS | mAP@0.5 | mAP@0.5:0.95 | Size (MB) | Speed-up |
+|---|---|---:|---:|---:|---:|---:|---:|
+| RTX 4060 Laptop | PyTorch FP32 | 2.65 | 376.9 | 0.605 | 0.449 | 6.2 | 1.00x |
+| RTX 4060 Laptop | TensorRT FP32 | 1.57 | 638.8 | 0.609 | 0.454 | 17.8 | 1.69x |
+| RTX 4060 Laptop | TensorRT FP16 | 0.75 | 1328.3 | 0.611 | 0.453 | 7.5 | 3.52x |
+| RTX 4060 Laptop | TensorRT INT8 | 0.55 | 1813.6 | 0.604 | 0.451 | 4.6 | **4.81x** |
+| NVIDIA T4 | PyTorch FP32 | 25.72 | 38.9 | 0.605 | 0.450 | 6.2 | 1.00x |
+| NVIDIA T4 | TensorRT FP32 | 4.66 | 214.7 | 0.609 | 0.455 | 163.9 | 5.52x |
+| NVIDIA T4 | TensorRT FP16 | 2.57 | 388.5 | 0.611 | 0.452 | 62.2 | **9.99x** |
+| NVIDIA T4 | TensorRT INT8 | 3.26 | 307.2 | 0.609 | 0.452 | 82.7 | 7.90x |
 
-| Component | Version |
+![Cross-GPU benchmark chart](results/benchmarks_all.png)
+
+**Test systems**
+
+| GPU | Environment |
 |---|---|
-| GPU | NVIDIA GeForce RTX 4060 Laptop GPU (8 GB, compute capability 8.9) |
-| CPU | Intel Core i7-14650HX |
-| OS | Ubuntu, Python 3.12.3 |
-| NVIDIA driver | 580.173.02 |
-| PyTorch | 2.14.1+cu126 |
-| TensorRT | 10.16.1.11 (`tensorrt-cu12`) |
-| Ultralytics | 8.4.222 |
+| RTX 4060 Laptop (8 GB, compute capability 8.9) | Intel Core i7-14650HX, Ubuntu, Python 3.12.3, driver 580.173.02, PyTorch 2.14.1+cu126, TensorRT 10.16.1.11, Ultralytics 8.4.222 |
+| NVIDIA T4 | Google Colab; runtime package versions were not recorded |
 
-### Benchmark (YOLOv8n, COCO128, batch 1, 640×640)
+**Takeaways:** TensorRT FP16 was the fastest precision on the T4 (9.99x); INT8 was fastest on the RTX 4060 (4.81x). Accuracy remained close across all reported variants (mAP@0.5: 0.604–0.611). TensorRT engines are GPU-specific and must be rebuilt for each target GPU.
 
-| Model | Latency (ms) | FPS | mAP@0.5 | mAP@0.5:0.95 | Size (MB) | Speed-up |
-|---|---|---|---|---|---|---|
-| PyTorch FP32 | 2.65 | 376.9 | 0.605 | 0.449 | 6.2 | 1.0x |
-| TensorRT FP32 | 1.57 | 638.8 | 0.609 | 0.454 | 17.8 | 1.69x |
-| TensorRT FP16 | 0.75 | 1328.3 | 0.611 | 0.453 | 7.5 | 3.52x |
-| TensorRT INT8 | 0.55 | 1813.6 | 0.604 | 0.451 | 4.6 | **4.81x** |
+All measurements use COCO128 and are useful for comparing precision variants on each system, not as a substitute for full COCO validation. The RTX 4060 INT8 engine was calibrated on only four COCO8 images, so its accuracy should not be generalized to other models or calibration sets.
 
-![Benchmark](results/benchmark.png)
+The full methodology and results are in [`docs/BENCHMARK_REPORT.md`](docs/BENCHMARK_REPORT.md); the combined data is in [`results/benchmarks_all.csv`](results/benchmarks_all.csv). `benchmark.py` and the Colab notebook save results from an individual run to `results/benchmark.csv` and `results/benchmark.png`.
 
-**How to read this**
-- **Latency is pure GPU inference time.** Pre-processing (~0.4 ms) and post-processing/NMS (~0.6 ms) add ~1 ms per image, so real end-to-end throughput is roughly 400–700 FPS for the TensorRT engines, not 1800. Live webcam FPS is further capped by the camera (typically 30–60 FPS).
-- **Run-to-run variance is about ±15%** on the speed-up column; the PyTorch baseline measured 2.65–3.07 ms across runs.
-- **INT8 was calibrated on only 4 images** (COCO8 val split; TensorRT recommends 300+). Ultralytics keeps the 20 detection-head layers in higher precision, which is why accuracy held up anyway.
-- **The FP32 engine is larger than the `.pt` file** because the `.pt` stores weights in FP16, while the FP32 engine stores full-precision weights plus GPU-specific compiled kernels.
-- mAP is measured on COCO128 (128 images, 929 objects) — good for comparing precisions against each other, not a substitute for full COCO val2017.
-
-## Key takeaways
-- TensorRT speeds up inference without retraining the model — **1.7x even at the same FP32 precision**, purely from layer fusion and kernel auto-tuning.
-- FP16 gives a large speed-up with no accuracy loss — **3.5x faster, mAP@0.5 0.611 vs 0.605**.
-- INT8 is the fastest — **4.8x faster at 0.55 ms** — and here lost only 0.001 mAP@0.5; it needs calibration data, and more calibration images reduce the risk of accuracy loss on other models.
-- INT8 is also the smallest engine (4.6 MB vs 17.8 MB for FP32).
-- An engine is built for one specific GPU, so it has to be rebuilt on a different machine — the engines used here were built on the RTX 4060, not reused from the RTX 3050.
+The **Colab notebook** (`tensorrt_realtime_detection.ipynb`) reproduces the T4 run. Live webcam FPS also depends on camera and preprocessing/postprocessing time.

@@ -9,7 +9,16 @@ Side-by-side comparison (left = PyTorch, right = TensorRT):
 Press 'q' to quit.
 """
 import argparse
+import sys
 import time
+
+import torch
+
+# ── Verify GPU ──
+if not torch.cuda.is_available():
+    print("❌ ERROR: CUDA not available. Install the CUDA version of PyTorch:\n"
+          "   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126")
+    sys.exit(1)
 
 import cv2
 import numpy as np
