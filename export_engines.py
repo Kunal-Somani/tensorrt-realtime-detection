@@ -9,7 +9,20 @@ Output files go to the ./models folder.
 """
 import os
 import shutil
+import sys
 import time
+
+import torch
+
+# ── Verify CUDA availability before proceeding ──
+if "+cpu" in torch.__version__:
+    print("❌ ERROR: CPU-only PyTorch detected. Install the CUDA version:\n"
+          "   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126")
+    sys.exit(1)
+if not torch.cuda.is_available():
+    print("❌ ERROR: CUDA not available. Check your NVIDIA driver and PyTorch installation.")
+    sys.exit(1)
+print(f"✅ PyTorch {torch.__version__} (CUDA {torch.version.cuda}) — GPU: {torch.cuda.get_device_name(0)}")
 
 from ultralytics import YOLO
 
