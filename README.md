@@ -56,16 +56,16 @@ python benchmark.py                      # results/benchmark.csv + results/bench
 python webcam_demo.py --compare          # live demo: PyTorch (left) vs TensorRT (right)
 ```
 
-## Results (RTX 3050 Laptop GPU)
+## Results (RTX 4060 Laptop GPU)
 
-_Fill in after running `benchmark.py`._
+| Model | Latency (ms) | FPS | mAP@0.5 | mAP@0.5:0.95 | Size (MB) | Speed-up |
+|---|---|---|---|---|---|---|
+| PyTorch FP32 | 2.65 | 376.9 | 0.605 | 0.449 | 6.2 | 1.0x |
+| TensorRT FP32 | 1.57 | 638.8 | 0.609 | 0.454 | 17.8 | 1.69x |
+| TensorRT FP16 | 0.75 | 1328.3 | 0.611 | 0.453 | 7.5 | 3.52x |
+| TensorRT INT8 | 0.55 | 1813.6 | 0.604 | 0.451 | 4.6 | 4.81x |
 
-| Model | Latency (ms) | FPS | mAP@0.5 | Size (MB) | Speed-up |
-|---|---|---|---|---|---|
-| PyTorch FP32 | | | | | 1.0x |
-| TensorRT FP32 | | | | | |
-| TensorRT FP16 | | | | | |
-| TensorRT INT8 | | | | | |
+_Latency = GPU inference only on COCO128 (batch 1, 640x640); pre/post-processing adds ~1 ms. INT8 calibrated on COCO8 (4 images). Setup: TensorRT 10.16, torch 2.14.1+cu126, driver 580, Ubuntu._
 
 ![Benchmark](results/benchmark.png)
 
