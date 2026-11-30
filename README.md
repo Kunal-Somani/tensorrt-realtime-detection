@@ -1,6 +1,6 @@
 # Real-Time Object Detection Accelerated with TensorRT
 
-Optimizing a YOLOv8 object detection model with **NVIDIA TensorRT** and measuring how much faster it runs on a laptop GPU (RTX 3050), compared to plain PyTorch.
+Optimizing a YOLOv8 object detection model with **NVIDIA TensorRT** and measuring how much faster it runs on a laptop GPU (RTX 4060), compared to plain PyTorch.
 
 ## Idea in one line
 Take a trained YOLOv8n detector → convert it to a TensorRT engine (FP32, FP16, INT8) → compare speed and accuracy → show it live on a webcam.
