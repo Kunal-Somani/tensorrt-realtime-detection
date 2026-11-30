@@ -106,6 +106,8 @@ The measurements below are GPU inference latency. The two test systems are indep
 
 ![Cross-GPU benchmark chart](results/benchmarks_all.png)
 
+The chart's mAP axis is zoomed to 0.58–0.62 to make the small accuracy differences visible; use the table for exact values.
+
 **Test systems**
 
 | GPU | Environment |
