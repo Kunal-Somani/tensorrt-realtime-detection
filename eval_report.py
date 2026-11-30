@@ -66,9 +66,9 @@ def evaluate(path: str, data: str, runs: int) -> dict:
         inf.append(m.speed["inference"])
         post.append(m.speed["postprocess"])
     return {
-        "pre": statistics.mean(pre),
-        "inf": statistics.mean(inf),
-        "post": statistics.mean(post),
+        "pre": statistics.median(pre),
+        "inf": statistics.median(inf),
+        "post": statistics.median(post),
         "map50": m.box.map50,
         "map": m.box.map,
         "size": os.path.getsize(path) / 1024**2,
@@ -104,7 +104,7 @@ def build_report(rows: dict, info: list, data: str, runs: int) -> tuple[str, str
     best = min(rows, key=lambda n: rows[n]["inf"])
     txt = ["=" * len(line), "YOLOv8n: PyTorch vs TensorRT - evaluation report".center(len(line)), "=" * len(line)]
     txt += [f"{k:<15}: {v}" for k, v in info]
-    txt += [f"{'Dataset':<15}: {data} (batch 1, 640x640, speed averaged over {runs} run(s))", ""]
+    txt += [f"{'Dataset':<15}: {data} (batch 1, 640x640, speed = median of {runs} run(s))", ""]
     txt += [line, fmt(headers), line] + [fmt(r) for r in table] + [line, ""]
     txt += [
         "Legend",
