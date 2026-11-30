@@ -1,8 +1,14 @@
-# Install PyTorch with CUDA FIRST (see README), then:  pip install -r requirements.txt
+# ├──────────────────────────────────────────────────────────────
+# │  STEP 1 (run first, separately):
+# │    pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126
+# │
+# │  STEP 2 (then this file):
+# │    pip install -r requirements.txt
+# └──────────────────────────────────────────────────────────────
 ultralytics>=8.3.0
-tensorrt
-onnx
-onnxslim
-opencv-python
+tensorrt-cu12>=11.0.0
+onnx>=1.14
+onnxslim>=0.1.30
+opencv-python>=4.8.0
 pandas
 matplotlib
