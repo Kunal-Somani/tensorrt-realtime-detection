@@ -133,6 +133,7 @@ pycocotools==2.0.11
 pyparsing==3.3.3
 python-dateutil==4.0.0
 python-qt-binding==2.2.2
+PyYAML==6.0.5
 qt-dotgraph==2.7.6
 qt-gui==2.7.6
 qt-gui-cpp==2.7.6
