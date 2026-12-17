@@ -253,6 +253,7 @@ def env_info() -> dict:
     except Exception as e:  # noqa: BLE001
         log.warning("NVML dynamic info unavailable: %s", e)
     info.update(git_info())
+    info["pythonpath"] = os.environ.get("PYTHONPATH", "")  # must be empty for clean experiments
     info["on_ac_power"] = on_ac_power()
     info["power_profile"] = power_profile()
     return info
@@ -651,6 +652,10 @@ def warn_if_unfit_to_benchmark(min_other_mb: float = 200.0) -> list[str]:
         problems.append("laptop is on BATTERY: GPU power limits will be reduced")
     elif ac is None:
         problems.append("could not determine AC/battery state")
+    pp = os.environ.get("PYTHONPATH", "")
+    if pp:
+        problems.append(f"PYTHONPATH is set ({pp[:80]}{'...' if len(pp) > 80 else ''}): foreign packages can leak "
+                        "into the experiment; run with `env -u PYTHONPATH`")
     prof = power_profile()
     if prof != "performance":
         problems.append(f"power profile is '{prof}', not 'performance' (fix: powerprofilesctl set performance)")
