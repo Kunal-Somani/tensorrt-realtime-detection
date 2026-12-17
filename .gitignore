@@ -18,3 +18,4 @@ venv/
 # Research pipeline artefacts (large / machine-specific)
 research/engines/
 research/logs/
+research/results/*.lock
