@@ -14,3 +14,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Research pipeline artefacts (large / machine-specific)
+research/engines/
+research/logs/
