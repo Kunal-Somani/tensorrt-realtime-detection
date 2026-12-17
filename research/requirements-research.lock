@@ -46,6 +46,7 @@ examples-rclpy-minimal-client==0.19.7
 examples-rclpy-minimal-publisher==0.19.7
 examples-rclpy-minimal-service==0.19.7
 examples-rclpy-minimal-subscriber==0.19.7
+faster-coco-eval==1.8.1
 filelock==4.2.4
 flatbuffers==25.12.19
 fonttools==4.69.1
